@@ -75,6 +75,21 @@ message("")
 message("Focal genome:")
 message(focal_genome)
 
+# ============================================================================
+# Lu1 scaffolds to invert for visualization
+# ============================================================================
+
+flips <- data.frame(
+  genome = rep(focal_genome, 6),
+  chr = c(
+    "contig_119",
+    "contig_49",
+    "contig_54",
+    "contig_118",
+    "contig_106",
+    "contig_32"
+  )
+)
 
 # ============================================================================
 # PLOT 09
@@ -99,6 +114,10 @@ plot_riparian(
   ),
   refGenome = "TAIR10",
   reorderBySynteny = TRUE,
+  syntenyWeight = 1,
+  invertTheseChrs = flips,
+  forceRecalcBlocks = TRUE,
+  scalePlotWidth = 1.25,
   pdfFile = pairwise_pdf
 )
 
@@ -135,6 +154,8 @@ plot_riparian(
   refGenome = "TAIR10",
   reorderBySynteny = TRUE,
   syntenyWeight = 1,
+  invertTheseChrs = flips,
+  forceRecalcBlocks = TRUE,
   scalePlotWidth = 1.5,
   pdfFile = all_genomes_pdf
 )
