@@ -1,4 +1,5 @@
 library(GENESPACE)
+library(ggplot2)
 
 
 # ============================================================================
@@ -75,9 +76,17 @@ message("")
 message("Focal genome:")
 message(focal_genome)
 
+
 # ============================================================================
-# Lu1 scaffolds to invert for visualization
+# Lu1 scaffold orientation for visualization
 # ============================================================================
+
+# Six Lu1 scaffolds show predominantly reverse-oriented syntenic
+# relationships relative to TAIR10.
+#
+# These scaffolds are inverted for visualization only in order to improve
+# readability of the riparian plots. The underlying Lu1 assembly sequences
+# are not modified.
 
 flips <- data.frame(
   genome = rep(focal_genome, 6),
@@ -91,6 +100,13 @@ flips <- data.frame(
   )
 )
 
+
+message("")
+message("Lu1 scaffolds inverted for visualization:")
+
+print(flips)
+
+
 # ============================================================================
 # PLOT 09
 # Lu1 versus TAIR10
@@ -101,12 +117,18 @@ pairwise_pdf <- file.path(
   "09_Lu1_vs_TAIR10_riparian.pdf"
 )
 
+pairwise_png <- file.path(
+  plot_dir,
+  "09_Lu1_vs_TAIR10_riparian.png"
+)
+
+
 message("")
 message("Creating Plot 09:")
 message(pairwise_pdf)
 
 
-plot_riparian(
+rip09 <- plot_riparian(
   gsParam,
   genomeIDs = c(
     "TAIR10",
@@ -122,7 +144,20 @@ plot_riparian(
 )
 
 
-# Also keep an analysis copy with the GENESPACE results.
+# Save the same GENESPACE plot as PNG for direct display in GitHub README.
+
+ggsave(
+  filename = pairwise_png,
+  plot = rip09$plotData$ggplotObj,
+  width = 12,
+  height = 3,
+  units = "in",
+  dpi = 300,
+  bg = "white"
+)
+
+
+# Also keep an analysis copy of the PDF with the GENESPACE results.
 
 file.copy(
   pairwise_pdf,
@@ -144,12 +179,18 @@ all_genomes_pdf <- file.path(
   "10_all_genomes_TAIR10_riparian.pdf"
 )
 
+all_genomes_png <- file.path(
+  plot_dir,
+  "10_all_genomes_TAIR10_riparian.png"
+)
+
+
 message("")
 message("Creating Plot 10:")
 message(all_genomes_pdf)
 
 
-plot_riparian(
+rip10 <- plot_riparian(
   gsParam,
   refGenome = "TAIR10",
   reorderBySynteny = TRUE,
@@ -160,6 +201,21 @@ plot_riparian(
   pdfFile = all_genomes_pdf
 )
 
+
+# Save the same GENESPACE plot as PNG for direct display in GitHub README.
+
+ggsave(
+  filename = all_genomes_png,
+  plot = rip10$plotData$ggplotObj,
+  width = 12,
+  height = 6,
+  units = "in",
+  dpi = 300,
+  bg = "white"
+)
+
+
+# Also keep an analysis copy of the PDF with the GENESPACE results.
 
 file.copy(
   all_genomes_pdf,
@@ -172,37 +228,14 @@ file.copy(
 
 
 # ============================================================================
-# Orientation note
-# ============================================================================
-
-# The course exercise allows individual Lu1 scaffolds to be flipped for
-# DISPLAY if their main syntenic connection runs in reverse.
-#
-# We deliberately do not define invertTheseChrs yet.
-#
-# First inspect Plot 09.
-# If a Lu1 scaffold clearly shows a reversed main syntenic connection, we can
-# add the exact scaffold name later, for example:
-#
-# flips <- data.frame(
-#   genome = focal_genome,
-#   chr = "contig_X"
-# )
-#
-# and rerun plot_riparian() with:
-#
-# invertTheseChrs = flips
-#
-# This affects visualization/orientation only and does not alter the assembly.
-
-
-# ============================================================================
 # Final checks
 # ============================================================================
 
 expected_outputs <- c(
   pairwise_pdf,
-  all_genomes_pdf
+  pairwise_png,
+  all_genomes_pdf,
+  all_genomes_png
 )
 
 missing_outputs <- expected_outputs[
@@ -230,12 +263,20 @@ message("Synteny plots completed successfully")
 message("============================================")
 
 message("")
-message("Plot 09:")
+message("Plot 09 PDF:")
 message(pairwise_pdf)
 
 message("")
-message("Plot 10:")
+message("Plot 09 PNG:")
+message(pairwise_png)
+
+message("")
+message("Plot 10 PDF:")
 message(all_genomes_pdf)
+
+message("")
+message("Plot 10 PNG:")
+message(all_genomes_png)
 
 message("")
 message("GENESPACE analysis copies:")
@@ -243,6 +284,5 @@ message(riparian_dir)
 
 message("")
 message(
-  "Next step: inspect Plot 09 for reversed scaffolds or unusual syntenic connections."
+  "Lu1 scaffold inversions affect visualization only and do not modify the assembly."
 )
-
