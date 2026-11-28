@@ -330,3 +330,129 @@ Selected quantitative results are stored in `results/gene_annotation/`, includin
 - `scripts/Week03_Script09_run_AGAT.sh` — structural gene-annotation statistics
 - `scripts/Week03_Script10_gene_TE_density_circos.R` — gene/TE density analysis and Circos visualization
 - `scripts/Week03_Script10_run_gene_TE_density_circos.sh` — Slurm wrapper for gene/TE density analysis
+## Week 4 — Functional Annotation and Pangenome Analysis
+
+### Functional annotation by protein homology
+
+The final MAKER protein set was compared with reviewed Viridiplantae proteins from UniProt and with the TAIR10 representative protein set using BLASTP.
+
+Of the **32,574 predicted Lu-1 proteins**:
+
+- **24,434 (75.01%)** had a best hit against reviewed Viridiplantae UniProt proteins.
+- **32,024 (98.31%)** had a best hit against TAIR10 proteins.
+
+Among the UniProt-supported proteins, **23,870** matched proteins with a characterized functional description, whereas **564** matched proteins classified as uncharacterized.
+
+UniProt functional information was subsequently transferred to the final MAKER protein FASTA and GFF3 annotation. The annotated GFF3 retained the complete set of **29,096 genes** and **32,574 mRNAs**.
+
+The high TAIR10 hit rate is consistent with the close relationship between Lu-1 and the TAIR10 reference accession, while comparison against reviewed UniProt proteins provides broader functional support for the predicted gene models.
+
+
+### Pangenome analysis with GENESPACE
+
+Comparative genomic analysis was performed with **GENESPACE** using five *Arabidopsis thaliana* genomes:
+
+- Lu1
+- TAIR10
+- Altai_5
+- Etna_2
+- Taz_0
+
+The TAIR10-referenced pangenome contained **35,098 positional pan-gene entries**.
+
+| Category | Pan-gene entries | Fraction |
+|---|---:|---:|
+| Core | 24,136 | 68.8% |
+| Accessory | 8,118 | 23.1% |
+| Accession-specific | 2,844 | 8.1% |
+
+Core entries were present in all five accessions, accessory entries were present in more than one but fewer than five accessions, and accession-specific entries were represented in only one accession.
+
+![Pangenome presence frequency](plots/07_pangenome_presence_frequency.png)
+
+The number of unique genes represented in the pangenome table was:
+
+| Genome | Unique genes |
+|---|---:|
+| Altai_5 | 28,293 |
+| Etna_2 | 29,171 |
+| Lu1 | 29,096 |
+| TAIR10 | 27,416 |
+| Taz_0 | 28,254 |
+
+
+### Copy-variable core genes
+
+Copy-number variation among core pan-gene entries was evaluated using two definitions:
+
+1. **All recorded gene assignments**, including additional array members and non-syntenic orthologues.
+2. **Strict syntenic assignments**, retaining only GENESPACE entries with `flag == "PASS"`.
+
+A total of **2,920 copy-variable core entries** were identified when all recorded gene assignments were considered. This number decreased to **932 entries** when the analysis was restricted to strictly syntenic `PASS` assignments.
+
+![Copy-variable core comparison](plots/08_copy_variable_core_comparison.png)
+
+The reduction from 2,920 to 932 entries indicates that a substantial fraction of apparent copy-number variation is associated with additional array members or non-syntenic orthologues rather than strict positional syntenic relationships.
+
+
+### Workflow scripts
+
+- `scripts/Week04_Script01_run_blastp.sh` — BLASTP comparison against reviewed Viridiplantae UniProt and TAIR10 proteins
+- `scripts/Week04_Script02_functional_annotation.sh` — transfer of UniProt functional information to the final protein FASTA and GFF3
+- `scripts/Week04_Script02_annotate_uniprot_gff.py` — custom mapping of UniProt BLAST annotations to MAKER gene models
+- `scripts/Week04_Script03_prepare_GENESPACE.sh` — preparation of Lu-1 input files for GENESPACE
+- `scripts/Week04_Script04_GENESPACE.R` — GENESPACE analysis and TAIR10-referenced pan-gene inference
+- `scripts/Week04_Script05_process_pangenome.R` — pangenome presence-frequency and copy-variable core analysis
+- `scripts/Week04_Script05_run_process_pangenome.sh` — Slurm wrapper for pangenome analysis
+
+
+## Week 5 — Comparative Genomics and Synteny
+
+### Lu-1 versus TAIR10 synteny
+
+GENESPACE riparian plots were used to investigate large-scale syntenic relationships between the Lu-1 scaffold assembly and the chromosome-level TAIR10 reference.
+
+![Lu-1 versus TAIR10 synteny](plots/09_Lu1_vs_TAIR10_riparian.png)
+
+Despite the fragmented scaffold-level structure of the Lu-1 assembly, the major Lu-1 scaffolds show clear chromosome-specific syntenic relationships with TAIR10, indicating extensive conservation of large-scale genome organization.
+
+To improve visualization, six Lu-1 scaffolds whose predominant syntenic orientation was reversed relative to TAIR10 were inverted for display:
+
+- `contig_119`
+- `contig_49`
+- `contig_54`
+- `contig_118`
+- `contig_106`
+- `contig_32`
+
+These inversions affect only the visualization and do not modify the underlying Lu-1 assembly sequences. Some remaining crossings, particularly among the multiple Lu-1 scaffolds associated with TAIR10 chromosomes 2 and 3, were retained because they reflect the scaffold-level organization and local syntenic relationships rather than simple orientation differences.
+
+
+### Synteny across all five genomes
+
+The same GENESPACE framework was used to visualize syntenic organization across all five genomes relative to TAIR10.
+
+![Synteny across all five genomes](plots/10_all_genomes_TAIR10_riparian.png)
+
+The chromosome-level genomes show extensive collinearity with TAIR10. Lu-1 exhibits the same broad chromosome-level relationships, although its more fragmented assembly results in multiple scaffolds contributing to individual TAIR10 chromosomes.
+
+GENESPACE-generated raw-hit and syntenic-hit dot plots for the Lu-1 versus TAIR10 comparison are retained as additional diagnostic outputs:
+
+- `plots/11_Lu1_vs_TAIR10_rawHits.pdf`
+- `plots/12_Lu1_vs_TAIR10_syntenicHits.pdf`
+
+
+### Workflow scripts
+
+- `scripts/Week04_Script06_synteny_plots.R` — pairwise and multi-genome GENESPACE riparian visualization with synteny-based scaffold ordering and display orientation
+- `scripts/Week04_Script06_run_synteny_plots.sh` — Slurm wrapper and collection of GENESPACE riparian and dot-plot outputs
+
+
+## Summary
+
+The analysis of the *Arabidopsis thaliana* Lu-1 genome combined transposable-element annotation, structural and functional gene annotation, pangenome analysis, and comparative genomics. EDTA identified a heterogeneous TE landscape with distinct Copia and Gypsy amplification histories, while MAKER produced a highly complete set of **29,096 gene models** supported by transcript, protein and Pfam evidence. Comparative analyses showed that the large majority of Lu-1 proteins have detectable TAIR10 homologues and that approximately **69% of positional pan-gene entries are conserved across all five analysed accessions**. GENESPACE further revealed extensive large-scale synteny between Lu-1 and TAIR10 despite the more fragmented scaffold-level organization of the Lu-1 assembly.
+
+
+## Reference
+
+Lian, Q., Huettel, B., Walkemeier, B. *et al.* (2024). **A pan-genome of 69 *Arabidopsis thaliana* accessions reveals a conserved genome structure throughout the global species range.** *Nature Genetics*, **56**, 982–991. https://doi.org/10.1038/s41588-024-01715-9
